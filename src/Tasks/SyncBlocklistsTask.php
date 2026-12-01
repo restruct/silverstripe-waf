@@ -50,10 +50,6 @@ class SyncBlocklistsTask extends BuildTask
     # Declared with the parent's exact type so it is compatible there; on SS5 nothing reads it.
     protected static string $commandName = 'waf-sync-blocklists';
 
-    // Pre-1.6.0 declarations, incompatible with Silverstripe 6's typed/static BuildTask properties:
-    // protected $title = 'WAF: Sync IP Blocklists';
-    // protected $description = 'Download and cache IP blocklists from threat intelligence feeds (FireHOL, Binary Defense, etc.)';
-
     public function __construct()
     {
         parent::__construct();
