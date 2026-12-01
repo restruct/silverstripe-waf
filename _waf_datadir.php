@@ -61,15 +61,6 @@ if (!function_exists('wafEarlyDataDirPath')) {
      */
     function wafEarlyDataDirPath(string $moduleDir): ?string
     {
-        //$base = sys_get_temp_dir();
-        //$configured = trim((string) getenv('WAF_DATA_DIR'));
-        //if ($configured !== '') {
-        //    # Absolute on POSIX, or a Windows drive / UNC path
-        //    if (!preg_match('#^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)#', $configured)) {
-        //        return null;
-        //    }
-        //    $base = $configured;
-        //}
         # The parent now follows the framework's temp folder order (1.9.0): see wafEarlyDataDirParent()
         $parent = wafEarlyDataDirParent($moduleDir);
         if ($parent === null) {
@@ -138,7 +129,6 @@ if (!function_exists('wafEarlyDataDirParent')) {
             clearstatcache(true, $cacheDir);
             # is_dir() follows a symlink, like the framework's file_exists(): a silverstripe-cache linked in
             # from a shared dir is the one it uses. Windows has no POSIX modes (see wafIsPrivateDir())
-            //if (@is_dir($cacheDir) && (DIRECTORY_SEPARATOR === '\\' || wafIsSafeParent($cacheDir))) {
             # Any mode (mic 2026-10-12); is_writable() so one we cannot use falls through to the system temp dir
             if (@is_dir($cacheDir) && @is_writable($cacheDir)) {
                 return ['source' => 'silverstripe-cache', 'path' => $cacheDir];
@@ -213,7 +203,6 @@ if (!function_exists('wafIsDataFileName')) {
      */
     function wafIsDataFileName(string $name): bool
     {
-        //return preg_match('/^(ban|viol)_[0-9a-f]{32}$/D', $name) === 1;
         return preg_match('/^(ban|viol|upl)_[0-9a-f]{32}$/D', $name) === 1;
     }
 }
@@ -241,7 +230,6 @@ if (!function_exists('wafEarlyDataDir')) {
         if ($dir === null) {
             return null;
         }
-        //if (!is_link($dir) && !is_dir($dir)) {
         # lstat(): nothing at all at the path, not even a (dangling) symlink
         clearstatcache(true, $dir);
         if (@lstat($dir) === false) {
@@ -271,10 +259,6 @@ if (!function_exists('wafIsPrivateDir')) {
      */
     function wafIsPrivateDir(string $dir): bool
     {
-        //# A symlink at our path points wherever its maker likes; never follow it
-        //if (is_link($dir) || !is_dir($dir)) {
-        //    return false;
-        //}
         clearstatcache(true, $dir);
         $stat = @lstat($dir);
         # A symlink at our path points wherever its maker likes; never follow it. lstat() reports the link
@@ -288,17 +272,9 @@ if (!function_exists('wafIsPrivateDir')) {
             return is_writable($dir);
         }
         # Parent check dropped in 1.9.0 (mic 2026-10-12), see the docblock
-        //if (!wafIsSafeParent(dirname($dir))) {
-        //    return false;
-        //}
-        //if (function_exists('posix_geteuid') && @fileowner($dir) !== posix_geteuid()) {
         if (function_exists('posix_geteuid') && $stat['uid'] !== posix_geteuid()) {
             return false;
         }
-        //$perms = @fileperms($dir);
-        //if ($perms === false) {
-        //    return false;
-        //}
         $perms = $stat['mode'];
         # Writable by group or others: anything in it may have been put there by someone else
         if (($perms & 0022) !== 0) {
@@ -319,36 +295,7 @@ if (!function_exists('wafIsPrivateDir')) {
 }
 
 # wafIsSafeParent() is gone in 1.9.0 (mic 2026-10-12): the data dir's parent is no longer checked, see
-# wafIsPrivateDir(). Kept commented out to show what the 1.8.0 check was.
-//if (!function_exists('wafIsSafeParent')) {
-//    /**
-//     * Whether entries in $parent can only be renamed or replaced by their owner: $parent is not writable by
-//     * group or others, or it is sticky (mode +t, like /tmp). stat(), not lstat(): the parent itself may be
-//     * reached through a symlink the admin chose (on macOS /tmp and /var are symlinks into /private).
-//     *
-//     * Either way the parent must belong to root or to this process user: the owner of a dir can always
-//     * rename or remove what is in it, sticky or not, so a 1777 dir someone else made first (at the
-//     * WAF_DATA_DIR path, or as TMPDIR) would let them swap our dir after the check (waf#9 review).
-//     * Without posix the owner is not known and only the mode is checked.
-//     */
-//    function wafIsSafeParent(string $parent): bool
-//    {
-//        clearstatcache(true, $parent);
-//        //$perms = @fileperms($parent);
-//        //if ($perms === false) {
-//        //    return false;
-//        //}
-//        $stat = @stat($parent);
-//        if ($stat === false) {
-//            return false;
-//        }
-//        if (function_exists('posix_geteuid') && $stat['uid'] !== 0 && $stat['uid'] !== posix_geteuid()) {
-//            return false;
-//        }
-//        $perms = $stat['mode'];
-//        return ($perms & 0022) === 0 || ($perms & 01000) !== 0;
-//    }
-//}
+# wafIsPrivateDir(). The 1.8.0 check is in the 1.8.x tags.
 
 if (!function_exists('wafDataFileStat')) {
     /**

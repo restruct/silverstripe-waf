@@ -65,7 +65,6 @@ class WafAdmin extends LeftAndMain implements PermissionProvider
                     # The manual ban is now a component of the Active Bans grid (GridFieldManualBan):
                     # this LiteralField nested a <form> inside the edit form, which browsers drop,
                     # and posted without a security token.
-                    // $this->getManualBanFields()
                 ),
                 Tab::create('PrivilegedIPs', 'Privileged IPs',
                     $this->getPrivilegedIpsInfoField(),
@@ -224,46 +223,9 @@ HTML
         # Replaced in 1.6.0 by GridFieldUnbanAction. This was a GET link without a security token
         # (cross-site request forgery), and the IP went into an inline onclick handler, where the
         # HTML-escaped value is decoded again before the JavaScript runs (script injection).
-        // Add unban action column
-        // $columns->setFieldFormatting([
-        //     'IpAddress' => function ($value, $item) {
-        //         $url = $this->Link('unban') . '?ip=' . urlencode($value);
-        //         return "{$value} <a href='{$url}' class='btn btn-sm btn-outline-danger' onclick='return confirm(\"Unban {$value}?\")'>Unban</a>";
-        //     },
-        // ]);
 
         return GridField::create('BannedIPs', 'Active Bans', $data, $config);
     }
-
-    # Replaced in 1.6.0 by GridFieldManualBan. This markup nested a <form> inside the edit form
-    # (browsers drop the inner one, so the button never posted here), sent no security token and
-    # validated the IP only in the browser (pattern attribute).
-    // protected function getManualBanFields(): LiteralField
-    // {
-    //     $banUrl = $this->Link('ban');
-    //
-    //     return LiteralField::create('ManualBan', <<<HTML
-    // <div style="background: #fff3cd; padding: 15px; margin-top: 20px; border-radius: 4px; border: 1px solid #ffc107;">
-    // <h4 style="margin-top: 0;">Manual Ban</h4>
-    // <form method="post" action="{$banUrl}" style="display: flex; gap: 10px; align-items: end;">
-    //     <div>
-    //         <label>IP Address</label><br>
-    //         <input type="text" name="ip" required pattern="[0-9a-fA-F.:\/]+" placeholder="1.2.3.4" style="padding: 5px;">
-    //     </div>
-    //     <div>
-    //         <label>Duration (hours)</label><br>
-    //         <input type="number" name="hours" value="24" min="1" max="8760" style="padding: 5px; width: 80px;">
-    //     </div>
-    //     <div>
-    //         <label>Reason</label><br>
-    //         <input type="text" name="reason" value="Manual ban" style="padding: 5px; width: 200px;">
-    //     </div>
-    //     <button type="submit" class="btn btn-warning">Ban IP</button>
-    // </form>
-    // </div>
-    // HTML
-    //     );
-    // }
 
     protected function getPrivilegedIpsInfoField(): LiteralField
     {

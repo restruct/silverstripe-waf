@@ -187,7 +187,6 @@ class EarlyFilterDataDirTest extends SapphireTest
         $attackerDir = $this->tmpDir . '/attacker';
         $this->plantAttackerFiles($attackerDir, self::CLIENT);
         # The default path as the filter's process sees it (TMPDIR is this test's dir)
-        //$dataDir = $this->tmpDir . '/' . basename(wafEarlyDataDirPath($this->moduleRoot()));
         # The name only: the path would follow a WAF_DATA_DIR in the runner's environment
         $dataDir = $this->tmpDir . '/' . $this->dataDirName();
         symlink($attackerDir, $dataDir);
@@ -231,7 +230,6 @@ class EarlyFilterDataDirTest extends SapphireTest
      */
     public function testOpenDataDirIsRefusedAndReadableOneIsTightened(): void
     {
-        //$custom = $this->tmpDir . '/custom';
         # WAF_DATA_DIR is the parent of the data dir since the #9 review, not the data dir itself
         $env = ['WAF_DATA_DIR' => $this->tmpDir . '/custom'];
         $custom = $this->tmpDir . '/custom/' . $this->dataDirName();
@@ -251,8 +249,6 @@ class EarlyFilterDataDirTest extends SapphireTest
      */
     public function testWafDataDirIsSharedByMiddlewareAndFilter(): void
     {
-        //$custom = $this->tmpDir . '/project-private/waf';
-        //putenv('WAF_DATA_DIR=' . $custom);
         # WAF_DATA_DIR is the parent of the data dir since the #9 review, not the data dir itself
         $parent = $this->tmpDir . '/project-private/waf';
         putenv('WAF_DATA_DIR=' . $parent);
@@ -272,7 +268,6 @@ class EarlyFilterDataDirTest extends SapphireTest
         file_put_contents($custom . '/ban_' . md5(self::CLIENT), (string) (time() + 3600));
         $this->assertSame(
             'FORBIDDEN',
-            //$this->runFilter(self::PROXY, ['X-Forwarded-For' => self::CLIENT], ['WAF_DATA_DIR' => $custom]),
             $this->runFilter(self::PROXY, ['X-Forwarded-For' => self::CLIENT], ['WAF_DATA_DIR' => $parent]),
             'the filter used the trusted proxies from the config the middleware wrote there'
         );

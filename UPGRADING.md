@@ -71,7 +71,7 @@ manual ban are GridField actions on the Active Bans grid (`GridFieldUnbanAction`
 
 If you subclass `WafAdmin`: `ban()` and `unban()` now take an `HTTPRequest` and return an
 `HTTPResponse` (they were `(): void`), the validated work is in `applyManualBan()` and `applyUnban()`,
-and `getManualBanFields()` is gone (kept commented out in the source).
+and `getManualBanFields()` is gone.
 
 ### If you added patterns under `Restruct\SilverStripe\Waf\EarlyFilter`
 

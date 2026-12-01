@@ -733,28 +733,12 @@ class WafMiddleware implements HTTPMiddleware
         # Early filter: __DIR__ = module root
         # Middleware: __DIR__ = src/Middleware, so dirname(__DIR__, 2) = module root
         $moduleRoot = dirname(__DIR__, 2);
-        //$wafDataDir = sys_get_temp_dir() . '/waf_' . substr(md5($moduleRoot), 0, 8);
         require_once $moduleRoot . '/_waf_datadir.php';
         # Creates the dir (0700) on first use; null when no private dir can be had, in which case the
         # filter reads nothing from it either and runs on its defaults with the early ban off
         $wafDataDir = wafEarlyDataDir($moduleRoot, true);
         if ($wafDataDir === null) {
             $this->warnEarlyFilterDataDir(sprintf(
-                //'no private data dir for the early filter (%s is missing, not absolute, a symlink, not ours, '
-                //. 'or writable by others): early bans are off. Set WAF_DATA_DIR to a dir only the web '
-                //. 'server user can use',
-                //'no private data dir for the early filter (%s is missing, not absolute, a symlink, not ours, '
-                //. 'writable by others, or in a parent dir others can write to that is not sticky): early '
-                //. 'bans are off. Set WAF_DATA_DIR to a dir only the web server user can use',
-                //'no private data dir for the early filter (%s is missing, not absolute, a symlink, not ours, '
-                //. 'writable by others, or in a parent dir that is not ours or root\'s, or that others can '
-                //. 'write to and is not sticky): early bans are off. Set WAF_DATA_DIR to a dir only the web '
-                //. 'server user can use',
-                //wafEarlyDataDirPath($moduleRoot) ?? 'WAF_DATA_DIR=' . getenv('WAF_DATA_DIR')
-                //'no private data dir for the early filter (%s, from %s, is missing, not absolute, a symlink, '
-                //. 'not ours, writable by others, or in a parent dir that is not ours or root\'s, or that others '
-                //. 'can write to and is not sticky): early bans are off. Set WAF_DATA_DIR to a dir only the web '
-                //. 'server user can use',
                 # Name where the parent came from (1.9.0): with SS_TEMP_PATH in the picture, "set WAF_DATA_DIR"
                 # alone no longer says why this dir was chosen. The parent is no longer checked (mic 2026-10-12)
                 'no private data dir for the early filter (%s, from %s, is missing, not absolute, a symlink, '
@@ -768,17 +752,12 @@ class WafMiddleware implements HTTPMiddleware
         $configFile = $wafDataDir . '/config.json';
 
         # Only write if file doesn't exist or is older than 1 hour
-        //if (file_exists($configFile) && @filemtime($configFile) > time() - 3600) {
         # ...and is ours: a config.json that is not a regular file of this user (the filter does not
         # read it) or has an mtime in the future (it would count as fresh for ever) is replaced now
         $configStat = wafDataFileStat($wafDataDir, 'config.json');
         if ($configStat !== null && $configStat['mtime'] > time() - 3600 && $configStat['mtime'] <= time()) {
             return;
         }
-
-        //if (!is_dir($wafDataDir)) {
-        //    @mkdir($wafDataDir, 0755, true);
-        //}
 
         # .env is loaded into Silverstripe's own Environment store, never into the process environment,
         # so a WAF_DATA_DIR set only there is invisible to the early filter. Both layers therefore
@@ -827,7 +806,6 @@ class WafMiddleware implements HTTPMiddleware
             'admin_path' => '/' . trim((string) AdminRootController::get_admin_route(), '/'),
         ];
 
-        //@file_put_contents($configFile, json_encode($config));
         # 0600, and atomic so the filter never reads half a config.json
         wafWriteDataFile($wafDataDir, 'config.json', (string) json_encode($config));
     }
@@ -865,12 +843,6 @@ class WafMiddleware implements HTTPMiddleware
     protected function removeLegacyEarlyFilterDir(string $moduleRoot): void
     {
         $legacyDir = sys_get_temp_dir() . '/waf_' . substr(md5($moduleRoot), 0, 8);
-        //if (is_link($legacyDir) || !is_dir($legacyDir)) {
-        //    return;
-        //}
-        //if (!function_exists('posix_geteuid') || @fileowner($legacyDir) !== posix_geteuid()) {
-        //    return;
-        //}
         clearstatcache(true, $legacyDir);
         $stat = @lstat($legacyDir);
         # A real dir (S_IFDIR, so not a symlink), owned by this process user
@@ -881,9 +853,6 @@ class WafMiddleware implements HTTPMiddleware
             return;
         }
         foreach (@scandir($legacyDir) ?: [] as $file) {
-            //if ($file === '.' || $file === '..') {
-            //    continue;
-            //}
             # The names 1.7.0 wrote, nothing else (this also skips . and ..)
             if ($file !== 'config.json' && !wafIsDataFileName($file)) {
                 continue;
