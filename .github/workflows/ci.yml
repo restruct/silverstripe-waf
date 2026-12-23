@@ -34,6 +34,11 @@ jobs:
             php: '8.4'
             recipe: '^6'
             testing: '^4'
+          # PHP 8.5: catches its deprecations (curl_close(), setAccessible()) before a site logs them
+          - silverstripe: '6'
+            php: '8.5'
+            recipe: '^6'
+            testing: '^4'
           # queuedjobs is optional. The legs above run WITHOUT it, which is what proves the
           # SyncBlocklistsJob guard (waf#6): an unguarded job class fatals the flush there. These
           # two run WITH it, so the job class is declared and loaded on each major too.
@@ -253,7 +258,7 @@ jobs:
       fail-fast: false
       matrix:
         # The floor and the ceiling of the module's declared php constraint as tested here.
-        php: ['8.1', '8.3', '8.4']
+        php: ['8.1', '8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
