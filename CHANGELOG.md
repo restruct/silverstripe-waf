@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.2 (2026-12-23)
+
+### Fixed
+
+- **PHP 8.5: no deprecation notice on every blocklist sync.** `IpBlocklistService::fetchUrl()` no
+  longer calls `curl_close()`, which has had no effect since PHP 8.0 and is deprecated in 8.5. CI
+  now runs the unit tests and lint on PHP 8.5 too.
+
 ## 1.10.1 (2026-11-18)
 
 ### Fixed

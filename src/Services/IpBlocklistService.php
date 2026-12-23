@@ -423,7 +423,9 @@ class IpBlocklistService
             $content = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $error = curl_error($ch);
-            curl_close($ch);
+            # curl_close() has had no effect since PHP 8.0 (the handle is freed when $ch goes out of
+            # scope) and PHP 8.5 deprecates it, so the call is left out
+            // curl_close($ch);
 
             if ($content !== false && $httpCode >= 200 && $httpCode < 300) {
                 return $content;
